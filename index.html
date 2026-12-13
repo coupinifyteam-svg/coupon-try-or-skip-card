@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coupon Try-or-Skip Card | Coupinify</title>
-  <meta name="description" content="Use three checkout examples to check coupon eligibility, compare final totals, and decide when to skip a code.">
+  <link rel="canonical" href="https://coupinify.onrender.com/">
+  <title>Coupon Try-or-Skip Calculator | Coupinify</title>
+  <meta name="description" content="Compare your checkout totals before and after a coupon. Check how much more eligible spending you need and see when a code replaces a better discount.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#f7f4e8">
   <style>
@@ -171,7 +172,14 @@
       h1 { max-width: 12ch; }
       .guide-link { width: 100%; justify-content: center; }
     }
-  </style>
+  .intro{display:block;padding:24px 0 16px;margin:0}.intro h1{font-size:clamp(32px,5vw,58px);max-width:none}.intro-copy p{margin:8px 0 0;max-width:none;font-size:1rem}
+#compare{display:grid;grid-template-columns:1.15fr 1fr;border:1px solid var(--border);background:var(--paper);border-radius:22px;overflow:hidden;margin-bottom:32px}
+.inputs,.answer{padding:clamp(16px,3vw,34px);min-width:0}.inputs{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{font-weight:700;font-size:.92rem;display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-width:0}
+input{width:100%;min-width:0;font:600 18px system-ui;border:1px solid #93a999;border-radius:9px;padding:10px 7px;color:var(--ink);background:white}
+.presets{display:flex;flex-wrap:wrap;gap:6px}button{font:700 14px system-ui;min-height:44px;padding:6px 12px;cursor:pointer;color:var(--ink);background:var(--cream);border:1px solid #b6c8b4;border-radius:12px}button[aria-pressed=true],button:hover{background:var(--lime);border-color:var(--forest)}
+.inputs p,.answer p{font-size:.9rem}.answer{background:var(--forest);color:white;display:flex;flex-direction:column;justify-content:center;gap:15px}.answer small{letter-spacing:.11em;text-transform:uppercase;color:var(--lime);font-weight:700}output{display:block;font:700 clamp(26px,3vw,38px)/1.15 Georgia;overflow-wrap:anywhere}output span{display:block;font:400 16px/1.5 system-ui;margin-top:12px}.answer a{display:block;text-align:center;background:var(--lime);color:var(--ink);padding:13px 10px;line-height:1.4;white-space:normal}.answer a:hover{background:white}
+@media(max-width:800px){#compare{grid-template-columns:minmax(0,1fr)}.inputs{gap:12px}.intro{padding:16px 0}.presets button{flex:1;padding:5px;font-size:13px}.answer{gap:10px}.pair{gap:9px}.pair label{font-size:13px}.jump{text-align:right}.answer a{font-size:14px}}
+</style>
 </head>
 <body>
   <header class="masthead">
@@ -184,20 +192,23 @@
   <main class="wrap">
     <section class="intro" aria-labelledby="card-title">
       <div class="intro-copy">
-        <h1 id="card-title">Coupon Try-or-Skip Card</h1>
-        <p>Check which items qualify and compare what you would actually pay.</p>
+        <h1 id="card-title">Is this coupon worth using?</h1>
+        <p>Compare the same cart with shipping, tax and any automatic discounts included.</p>
       </div>
-      <aside class="rule" aria-labelledby="rule-title">
-        <h2 id="rule-title">Compare your two totals</h2>
-        <ol>
-          <li>Save the current checkout total.</li>
-          <li>Enter the code and recheck the total.</li>
-        </ol>
-        <p>Look for changes in shipping, tax, and any discount already applied.</p>
-      </aside>
     </section>
 
-    <section id="checks" aria-labelledby="checks-title">
+    <form id="compare" aria-label="Coupon Try-or-Skip Calculator">
+<div class="inputs">
+<div><strong>Try an example</strong><div class="presets"><button type="button" aria-pressed="true">$5 off</button><button type="button">$50 minimum</button><button type="button">Sale replaced</button></div></div>
+<div class="pair"><label>Before code ($)<input type="number" min="0" step=".01" required value="45"></label><label>After code ($)<input type="number" min="0" step=".01" required value="40"></label></div>
+<div class="pair"><label>Minimum spend ($)<input type="number" min="0" step=".01" value="0"></label><label>Eligible items ($)<input type="number" min="0" step=".01" value="45"></label></div>
+<p>Use USD. Leave the minimum at zero if none applies. Count only items the coupon covers.</p>
+</div>
+<div class="answer"><small id="mode">Example result</small><output aria-live="polite">Keep the code. Save $5.00.</output><a class="guide-link" href="https://coupinify.com/blog/how-to-tell-if-a-coupon-code-is-actually-worth-trying">
+        Read the full coupon decision guide <span aria-hidden="true">↗</span>
+      </a><p>Check exclusions and expiration before you pay. Your entries stay on this device.</p></div>
+</form>
+<section id="checks" aria-labelledby="checks-title">
       <div class="section-head">
         <h2 id="checks-title">Three checkout examples</h2>
         <p>Illustrative prices in USD</p>
@@ -238,15 +249,24 @@
       </div>
     </section>
 
-    <section class="guide" aria-labelledby="guide-title">
-      <div>
-        <h2 id="guide-title">Check the fine print</h2>
-        <p>See what to check when the code changes the deal.</p>
-      </div>
-      <a class="guide-link" href="https://coupinify.com/blog/how-to-tell-if-a-coupon-code-is-actually-worth-trying">
-        Read the full coupon decision guide <span aria-hidden="true">↗</span>
-      </a>
-    </section>
+    
   </main>
+<script>
+const form=document.querySelector('#compare'),fields=[...form.querySelectorAll('input')],buttons=[...form.querySelectorAll('button')],out=form.querySelector('output'),money=c=>'$'+(c/100).toFixed(2);
+function calculate(i=-1){
+buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+document.getElementById('mode').textContent=i<0?'Your comparison':'Example result';
+function show(title,note){out.textContent=title;const detail=document.createElement('span');detail.textContent=note;out.append(detail)}
+const [before,after,min,eligible]=fields.map(f=>Math.round(f.valueAsNumber*100));
+if(!form.checkValidity()||fields.some(f=>f.value&&f.valueAsNumber>99999999))return show('Check your amounts.','Enter both checkout totals from $0 to $99,999,999 with up to two decimal places. Use the same range for optional amounts.');
+if(min>0&&isNaN(eligible))return show('Check eligibility.','Enter the subtotal of qualifying items to check the minimum.');
+if(min>eligible)return show(money(min-eligible)+' short of the minimum.',money(eligible)+' qualifies toward '+money(min)+'. Only add something you need, then compare both totals again.');
+const diff=before-after;
+if(!diff)return show('Same price either way.','Both totals are '+money(before)+'. The code adds no savings.');
+show(diff>0?'Keep the code. Save '+money(diff)+'.':'Skip the code. Pay '+money(-diff)+' less without it.',money(before)+' before the code and '+money(after)+' after.'+(diff<0?' Check whether a sale or free shipping disappeared.':''));
+}
+buttons.forEach((b,i)=>b.onclick=()=>{fields.forEach((f,j)=>f.value=[[45,40,0,45],[63,63,50,39],[56,60,0,60]][i][j]);calculate(i)});
+form.oninput=()=>calculate();form.onsubmit=e=>e.preventDefault();calculate(0);
+</script>
 </body>
 </html>
